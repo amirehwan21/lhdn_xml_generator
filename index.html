@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XML String Generator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    /* Tablet (≥768px) & desktop (≥992px) only */
+    @media (max-width: 767.98px) {
+      #app { display: none; }
+      #small-screen-msg { display: block; }
+    }
+    #small-screen-msg { display: none; }
+
+    .code-pane {
+      background: #0f172a; /* slate-900 */
+      color: #e2e8f0;      /* slate-200 */
+      border-radius: .5rem;
+      padding: 1rem;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: .9rem;
+      min-height: 50vh;
+      white-space: pre; /* keep raw XML */
+    }
+    /* Watermark on XML pane */
+    #xml-pane { position: relative; }
+    #xml-pane::after {
+      content: 'v1.0.0 - 2025 - amirehwan';
+      position: absolute;
+      right: .75rem;
+      bottom: .5rem;
+      opacity: .45;
+      font-size: .8rem;
+      color: #e2e8f0; /* match text color */
+      pointer-events: none;
+      user-select: none;
+    }
+    .sticky-actions { position: sticky; top: 0; z-index: 5; background: #fff; padding: .75rem 0; border-bottom: 1px solid #e5e7eb; }
+    .form-section-title { position: sticky; top: 56px; z-index: 4; background: #fff; padding: .25rem 0; }
+    .test-pass { color: #198754; }
+    .test-fail { color: #dc3545; }
+  </style>
+</head>
+<body>
+  <div id="small-screen-msg" class="container py-5">
+    <div class="alert alert-warning" role="alert">
+      This tool is designed for tablet and desktop only. Please open it on a larger screen (≥768px).
+    </div>
+  </div>
+
+  <div id="app" class="container-fluid py-4">
+    <div class="row g-4">
+      <!-- Left: Form -->
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="sticky-actions d-flex gap-2 align-items-center">
+              <h5 class="mb-0 me-auto">XML Generator</h5>
+              <button id="btn-generate" class="btn btn-primary">Generate XML</button>
+              <button id="btn-clear" class="btn btn-outline-secondary">Clear All</button>
+            </div>
+
+            <div class="mt-3">
+              <div class="row g-3">
+                <!-- Preset (read-only) -->
+                <div class="col-12">
+                  <div class="alert alert-info mb-0">
+                    <strong>Preset by system:</strong>
+                    <code>&lt;bulkstamping&gt; &lt;applicationType&gt;44&lt;/applicationType&gt; &lt;instrument&gt; ... &lt;/instrument&gt; &lt;/bulkstamping&gt;</code>
+                  </div>
+                </div>
+
+                <div class="col-12"><hr class="text-muted"></div>
+
+                <div class="col-12 form-section-title">
+                  <h6 class="text-uppercase text-muted">Instrument</h6>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">refNo</label>
+                  <input id="refNo" type="text" class="form-control" placeholder="" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">instrumentDate</label>
+                  <input id="instrumentDate" type="text" class="form-control" placeholder="YYYY-MM-DD or any" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">instrumentDateReceive</label>
+                  <input id="instrumentDateReceive" type="text" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">typeOfInstrument</label>
+                  <input id="typeOfInstrument" type="text" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">typeOfInstrumentOthers</label>
+                  <input id="typeOfInstrumentOthers" type="text" class="form-control" />
+                </div>
+
+                <div class="col-12"><hr class="text-muted"></div>
+
+                <!-- Transferor -->
+                <div class="col-12">
+                  <h6 class="text-uppercase text-muted">Transferor</h6>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">type</label>
+                  <input id="tr_type" type="text" class="form-control" />
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label">name</label>
+                  <input id="tr_name" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">nationality</label>
+                  <input id="tr_nationality" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">icNo</label>
+                  <input id="tr_icNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">pasportNo</label>
+                  <input id="tr_pasportNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">pasportCountry</label>
+                  <input id="tr_pasportCountry" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">rocNo</label>
+                  <input id="tr_rocNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">busType</label>
+                  <input id="tr_busType" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">incomeTaxNo</label>
+                  <input id="tr_incomeTaxNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">incomeTaxBranch</label>
+                  <input id="tr_incomeTaxBranch" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">street1</label>
+                  <input id="tr_street1" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">street2</label>
+                  <input id="tr_street2" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">street3</label>
+                  <input id="tr_street3" type="text" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">postcode</label>
+                  <input id="tr_postcode" type="text" class="form-control" />
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label">city</label>
+                  <input id="tr_city" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">state</label>
+                  <input id="tr_state" type="text" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">country</label>
+                  <input id="tr_country" type="text" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">telNo</label>
+                  <input id="tr_telNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">email</label>
+                  <input id="tr_email" type="email" class="form-control" />
+                </div>
+
+                <div class="col-12"><hr class="text-muted"></div>
+
+                <!-- Transferee -->
+                <div class="col-12">
+                  <h6 class="text-uppercase text-muted">Transferee</h6>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">type</label>
+                  <input id="te_type" type="text" class="form-control" />
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label">name</label>
+                  <input id="te_name" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">nationality</label>
+                  <input id="te_nationality" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">icNo</label>
+                  <input id="te_icNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">pasportNo</label>
+                  <input id="te_pasportNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">pasportCountry</label>
+                  <input id="te_pasportCountry" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">rocNo</label>
+                  <input id="te_rocNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">busType</label>
+                  <input id="te_busType" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">incomeTaxNo</label>
+                  <input id="te_incomeTaxNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">incomeTaxBranch</label>
+                  <input id="te_incomeTaxBranch" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">street1</label>
+                  <input id="te_street1" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">street2</label>
+                  <input id="te_street2" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">street3</label>
+                  <input id="te_street3" type="text" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">postcode</label>
+                  <input id="te_postcode" type="text" class="form-control" />
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label">city</label>
+                  <input id="te_city" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">state</label>
+                  <input id="te_state" type="text" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">country</label>
+                  <input id="te_country" type="text" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">telNo</label>
+                  <input id="te_telNo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">email</label>
+                  <input id="te_email" type="email" class="form-control" />
+                </div>
+
+                <div class="col-12"><hr class="text-muted"></div>
+
+                <div class="col-md-4">
+                  <label class="form-label">noOfCopy</label>
+                  <input id="noOfCopy" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">remessionOrExemption</label>
+                  <input id="remessionOrExemption" type="text" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">payment</label>
+                  <input id="payment" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">aggrementInfo</label>
+                  <input id="aggrementInfo" type="text" class="form-control" />
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">attachment (name attribute)</label>
+                  <input id="attachmentName" type="text" class="form-control" placeholder="e.g., xxxxxxx.jpeg" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: XML Preview & Actions -->
+      <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <h5 class="mb-0 me-auto">Generated XML</h5>
+              <button id="btn-copy" class="btn btn-success" disabled>Copy XML</button>
+            </div>
+            <div id="xml-pane" class="code-pane" aria-live="polite" aria-atomic="true">Click "Generate XML" to view here…</div>
+          </div>
+        </div>
+
+        <!-- Tests -->
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-2">
+              <h6 class="mb-0 me-auto">Built-in Tests</h6>
+              <button id="btn-tests" class="btn btn-outline-primary btn-sm">Run Tests</button>
+            </div>
+            <div id="test-output" class="small text-muted" style="white-space: pre-wrap; min-height: 4rem;">No tests run yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+
+    function xmlEscape(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function el(tag, value, indent) {
+      const open = `${'\t'.repeat(indent)}<${tag}>`;
+      const close = `</${tag}>`;
+      return open + xmlEscape(value || '') + close + "\n";
+    }
+
+    function buildPerson(prefix, indent) {
+      let s = `${'\t'.repeat(indent)}<${prefix}>\n`;
+      const fields = [
+        'type','name','nationality','icNo','pasportNo','pasportCountry','rocNo','busType','incomeTaxNo','incomeTaxBranch',
+        'street1','street2','street3','postcode','city','state','country','telNo','email'
+      ];
+      for (const f of fields) {
+        const id = (prefix === 'transferor' ? 'tr_' : 'te_') + f;
+        s += el(f, $(id).value, indent + 1);
+      }
+      s += `${'\t'.repeat(indent)}</${prefix}>\n`;
+      return s;
+    }
+
+    function buildXML() {
+      const instrumentFields = [
+        'refNo','instrumentDate','instrumentDateReceive','typeOfInstrument','typeOfInstrumentOthers'
+      ];
+      let xml = '';
+      xml += `<?xml version="1.0" encoding="UTF-8"?>\n`;
+      xml += `<bulkstamping>\n`;
+      xml += `\t<applicationType>44</applicationType>\n`;
+      xml += `\t<instrument>\n`;
+      for (const f of instrumentFields) xml += el(f, $(f).value, 2);
+      xml += buildPerson('transferor', 2);
+      xml += buildPerson('transferee', 2);
+      xml += el('noOfCopy', $('noOfCopy').value, 2);
+      xml += el('remessionOrExemption', $('remessionOrExemption').value, 2);
+      xml += el('payment', $('payment').value, 2);
+      xml += el('aggrementInfo', $('aggrementInfo').value, 2);
+      const nameAttr = xmlEscape($('attachmentName').value || '');
+      xml += `\t\t<attachment name="${nameAttr}"></attachment>\n`;
+      xml += `\t</instrument>\n`;
+      xml += `</bulkstamping>\n`;
+      return xml;
+    }
+
+    // ---------- UI wiring ----------
+    $('btn-generate').addEventListener('click', () => {
+      const xml = buildXML();
+      $('xml-pane').textContent = xml;
+      $('btn-copy').disabled = !xml;
+    });
+
+    function copyTextFallback(xml) {
+      const ta = document.createElement('textarea');
+      ta.value = xml;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+    }
+
+    async function copyXML(xml) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(xml); return true; } catch (_) { /* fall back */ }
+      }
+      try { copyTextFallback(xml); return true; } catch (_) { return false; }
+    }
+
+    $('btn-copy').addEventListener('click', async () => {
+      const xml = $('xml-pane').textContent || '';
+      const btn = $('btn-copy');
+      const ok = await copyXML(xml);
+      if (ok) {
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-outline-success');
+        setTimeout(() => { btn.textContent = original; btn.classList.add('btn-success'); btn.classList.remove('btn-outline-success'); }, 1200);
+      } else {
+        alert('Copy failed. Please select the text and copy manually.');
+      }
+    });
+
+    $('btn-clear').addEventListener('click', () => {
+      document.querySelectorAll('input.form-control').forEach(inp => inp.value = '');
+      $('xml-pane').textContent = 'Click "Generate XML" to view here…';
+      $('btn-copy').disabled = true;
+      $('test-output').textContent = 'No tests run yet.';
+    });
+
+    // ---------- Built-in tests ----------
+    function runTests() {
+      const out = [];
+      const log = (name, pass, info = '') => out.push(`${pass ? '✅' : '❌'} ${name}${info ? ' — ' + info : ''}`);
+
+      // Test 1: Empty inputs should produce empty child elements and preset parents
+      document.querySelectorAll('input.form-control').forEach(inp => inp.value = '');
+      let xml = buildXML();
+      log('Contains <bulkstamping>', /<bulkstamping>/i.test(xml));
+      log('Contains applicationType 44', /<applicationType>44<\/applicationType>/.test(xml));
+      log('Empty refNo element present', /<refNo><\/refNo>/.test(xml));
+      log('Attachment name attribute present (empty ok)', /<attachment name=""><\/attachment>/.test(xml));
+
+      // Test 2: Escaping special characters
+      $('refNo').value = 'A&B<C>"\'';
+      $('tr_name').value = 'Ali';
+      $('te_email').value = 'x@y.com';
+      xml = buildXML();
+      log('Escapes & < > "', /A&amp;B&lt;C&gt;&quot;&apos;/.test(xml));
+      log('Transferor name inserted', /<transferor>[\s\S]*<name>Ali<\/name>/.test(xml));
+      log('Transferee email inserted', /<transferee>[\s\S]*<email>x@y.com<\/email>/.test(xml));
+
+      // Test 3: copyXML returns boolean (cannot assert clipboard content reliably)
+      copyXML('test').then(ok => {
+        log('copyXML returns boolean', typeof ok === 'boolean', `returned=${ok}`);
+        $('test-output').textContent = out.join('\n');
+      }).catch(() => {
+        log('copyXML returns boolean (rejected path)', false);
+        $('test-output').textContent = out.join('\n');
+      });
+    }
+
+    $('btn-tests').addEventListener('click', runTests);
+  </script>
+</body>
+</html>
